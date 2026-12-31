@@ -2,6 +2,18 @@ let s:save_cpo = &cpoptions
 set cpoptions&vim
 
 "---------------------------------------------------------------
+" s:extend_job_output
+"---------------------------------------------------------------
+function! s:extend_job_output(lines, data) abort
+	let data = copy(a:data)
+	if !empty(data) && empty(data[-1])
+		" データがあり、最後の要素が空のときは、その要素を削除する
+		call remove(data, -1)
+	endif
+	call extend(a:lines, data)
+endfunction
+
+"---------------------------------------------------------------
 " glog#job#start_job
 "---------------------------------------------------------------
 function! s:vim_job_close(opts, callback, channel) abort
@@ -54,8 +66,8 @@ function! glog#job#start_job_wait(cmd, cwd)
 					\ 'stdin'			: 'null',
 					\ 'stdout_buffered'	: v:true,
 					\ 'stderr_buffered'	: v:true,
-					\ 'on_stdout'		: { job_id, data, event -> extend(lines, data) },
-					\ 'on_stderr'		: { job_id, data, event -> extend(lines, data) },
+					\ 'on_stdout'		: { job_id, data, event -> s:extend_job_output(lines, data) },
+					\ 'on_stderr'		: { job_id, data, event -> s:extend_job_output(lines, data) },
 					\ }
 		let job = jobstart(a:cmd, opts)
 		let exit = jobwait([job])
